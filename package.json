@@ -1,0 +1,17 @@
+{
+  "name": "personal-webpage-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express-powered personal dashboard for Project 4",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

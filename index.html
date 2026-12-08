@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Page title -->
+    
+    <title>Evelyn's Personal Dashboard</title>
+
+    <!-- Page styles -->
+    <style>
+        /* Shared colors and sizing keep the dashboard readable on every screen. */
+        :root {
+            --accent-color: #d4af37;
+            --background-color: #101010;
+            --panel-color: #1c1c1c;
+            --text-color: #ffffff;
+            --muted-color: #c7c7c7;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: radial-gradient(circle at top, #29230e, var(--background-color) 45%);
+            color: var(--text-color);
+            font-family: Georgia, "Times New Roman", serif;
+            line-height: 1.6;
+            margin: 0;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        main { margin: 0 auto; max-width: 980px; }
+
+        .page-heading { margin-bottom: 2rem; text-align: center; }
+        .page-heading h1 { color: var(--accent-color); font-size: clamp(2rem, 5vw, 3.5rem); margin: 0; }
+        .page-heading p { color: var(--muted-color); margin: 0.5rem 0 0; }
+        .cat-badge { animation: cat-bob 2.5s ease-in-out infinite; display: inline-block; font-size: 2rem; margin-right: 0.35rem; vertical-align: middle; }
+        .cat-corner { color: var(--muted-color); font-size: 0.95rem; margin: 1.25rem 0 0; }
+
+        .dashboard-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .panel { background: var(--panel-color); border: 1px solid var(--accent-color); border-radius: 12px; padding: 1.5rem; }
+        .panel h2 { color: var(--accent-color); margin-top: 0; }
+
+        /* Reveal the dashboard in a short sequence when the page opens. */
+        .dashboard-grid .panel { animation: panel-reveal 0.7s ease-out both; }
+        .dashboard-grid .panel:nth-child(2) { animation-delay: 0.15s; }
+        .about-section { animation: panel-reveal 0.7s 0.3s ease-out both; }
+        .interests-section { animation: panel-reveal 0.7s 0.45s ease-out both; }
+        @keyframes panel-reveal {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes cat-bob {
+            0%, 100% { transform: rotate(-4deg) translateY(0); }
+            50% { transform: rotate(4deg) translateY(-4px); }
+        }
+
+        .profile-card { text-align: center; }
+        .avatar { align-items: center; background: var(--accent-color); border-radius: 50%; color: #101010; display: flex; font-size: 2rem; font-weight: bold; height: 96px; justify-content: center; margin: 0 auto 1rem; width: 96px; }
+        .profile-card h2 { color: var(--text-color); margin: 0; }
+        .profile-card p { color: var(--muted-color); margin: 0.5rem 0; overflow-wrap: anywhere; }
+        .profile-card a { color: var(--accent-color); }
+        .vcu-mark { color: var(--accent-color); font-weight: bold; margin-top: 1rem; }
+            .vcu-ram-picture { background: #111111; border: 4px solid #f5c242; border-radius: 50%; display: block; height: 220px; margin: 0 auto 0.35rem; max-width: 100%; object-fit: contain; padding: 0.5rem; width: 220px; }
+
+        .about-section { align-items: center; display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) minmax(260px, 420px); margin-top: 1.5rem; }
+        .about-section p { color: var(--muted-color); margin-bottom: 0; }
+        .about-section img { border: 2px solid var(--accent-color); border-radius: 8px; display: block; height: auto; max-width: 100%; }
+
+        .powerlifting-card { align-items: center; display: flex; gap: 1.25rem; margin-top: 1.5rem; }
+        .powerlifting-icon { align-items: center; background: #302915; border: 1px solid #59491f; border-radius: 10px; color: var(--accent-color); display: flex; flex: 0 0 52px; font-size: 1.6rem; height: 52px; justify-content: center; }
+        .powerlifting-card h2 { margin: 0 0 0.3rem; }
+        .lifting-stat { color: var(--accent-color); font-size: 1.7rem; font-weight: bold; margin-right: 0.5rem; }
+        .lifting-detail { color: var(--muted-color); }
+        .lifting-caption { color: var(--muted-color); margin: 0.25rem 0 0; }
+
+        .gear-section { margin-top: 1.5rem; }
+        .gear-intro { color: var(--muted-color); margin: -0.5rem 0 1.25rem; }
+        .gear-grid { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+        .gear-card { background: #151515; border: 1px solid #39352a; border-radius: 8px; min-width: 0; overflow: hidden; }
+        .gear-card figure { margin: 0; }
+        .gear-card img { aspect-ratio: 4 / 3; background: #28251e; display: block; object-fit: cover; width: 100%; }
+        .gear-card figcaption { padding: 0.85rem; }
+        .gear-card h3 { color: var(--accent-color); font-size: 1rem; margin: 0 0 0.4rem; }
+        .gear-card p { color: var(--muted-color); font-size: 0.88rem; margin: 0 0 0.65rem; }
+        .gear-source, .gear-credit a { color: var(--accent-color); font-size: 0.78rem; }
+        .gear-credit { color: var(--muted-color); font-size: 0.8rem; margin: 1rem 0 0; }
+
+        .interests-section { margin-top: 1.5rem; }
+        .interest-list { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+        .interest-list li { border-left: 3px solid var(--accent-color); color: var(--muted-color); padding: 0.75rem 1rem; }
+        .interest-list strong { color: var(--text-color); display: block; margin-bottom: 0.25rem; }
+
+        .learning-section { margin-top: 1.5rem; }
+        .learning-intro { color: var(--muted-color); margin: -0.5rem 0 1.25rem; }
+        .learning-list { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+        .learning-list li { background: #151515; border: 1px solid #39352a; border-radius: 8px; padding: 1rem; }
+        .learning-list strong { color: var(--accent-color); display: block; margin-bottom: 0.4rem; }
+        .learning-list p { color: var(--muted-color); font-size: 0.95rem; margin: 0; }
+
+        form { display: grid; gap: 1rem; }
+        label { display: grid; gap: 0.35rem; font-weight: bold; }
+        input { border: 1px solid #777; border-radius: 6px; font: inherit; padding: 0.7rem; }
+        input:focus { border-color: var(--accent-color); outline: 2px solid var(--accent-color); }
+        button { background: var(--accent-color); border: 0; border-radius: 6px; cursor: pointer; font: inherit; font-weight: bold; padding: 0.75rem 1rem; }
+        button.secondary { background: #444444; color: var(--text-color); }
+        button:hover { filter: brightness(1.15); }
+        button:disabled { cursor: wait; opacity: 0.65; }
+        .status-message { color: var(--muted-color); min-height: 1.6em; }
+        .status-message.error { color: #ff9d9d; }
+        .button-row { display: flex; flex-wrap: wrap; gap: 0.65rem; }
+        .actions-panel { margin-top: 1.5rem; }
+        .section-intro { color: var(--muted-color); margin: 0 0 1.25rem; }
+        .action-form { align-items: end; display: grid; gap: 0.85rem; grid-template-columns: 2fr 1fr 1fr 1fr auto; }
+        .action-form label, .action-controls label { font-size: 0.9rem; }
+        .action-form input, .action-form select, .action-controls input, .action-controls select {
+            background: #fff; border: 1px solid #777; border-radius: 6px; color: #171717; font: inherit; min-width: 0; padding: 0.65rem;
+        }
+        .action-form button { min-height: 44px; }
+        .field-error { color: #ff9d9d; font-size: 0.9rem; grid-column: 1 / -1; margin: -0.45rem 0 0; min-height: 1.4em; }
+        .action-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; margin: 1.5rem 0 0.75rem; }
+        .action-controls { align-items: center; display: flex; flex-wrap: wrap; gap: 0.65rem; }
+        .action-controls input { min-width: min(220px, 100%); }
+        .action-list { display: grid; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+        .action-item { align-items: center; border: 1px solid #48443a; border-radius: 8px; display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: space-between; padding: 0.9rem 1rem; }
+        .action-main { align-items: center; display: flex; flex: 1 1 260px; gap: 0.75rem; min-width: 0; }
+        .action-main input { accent-color: var(--accent-color); height: 1.15rem; width: 1.15rem; }
+        .action-title { overflow-wrap: anywhere; }
+        .action-meta { color: var(--muted-color); font-size: 0.9rem; }
+        .action-item.completed .action-title { opacity: 0.65; text-decoration: line-through; }
+        .priority { border-radius: 4px; display: inline-block; font-size: 0.78rem; margin-left: 0.45rem; padding: 0.1rem 0.4rem; }
+        .priority-high { background: #692e25; color: #ffd7cd; }
+        .priority-medium { background: #59491f; color: #ffe8a3; }
+        .priority-low { background: #294c35; color: #c9f1d2; }
+        .action-empty { color: var(--muted-color); padding: 1rem 0; }
+        .action-count { color: var(--muted-color); margin-bottom: 0; }
+        .import-label { align-items: center; background: #444; border-radius: 6px; cursor: pointer; display: inline-flex; font-size: 0.9rem; font-weight: bold; min-height: 42px; padding: 0.6rem 0.85rem; }
+        .import-label:hover { filter: brightness(1.15); }
+        .visually-hidden { clip: rect(0, 0, 0, 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+        .import-label:focus-within { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+
+        @media (max-width: 650px) {
+            body { padding: 1rem; }
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .about-section { grid-template-columns: 1fr; }
+            .powerlifting-card { align-items: flex-start; }
+            .gear-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .interest-list { grid-template-columns: 1fr; }
+            .learning-list { grid-template-columns: 1fr; }
+            .action-form { grid-template-columns: 1fr 1fr; }
+            .action-form label:first-child { grid-column: 1 / -1; }
+            .action-toolbar { align-items: stretch; }
+            .action-controls { align-items: stretch; width: 100%; }
+            .action-controls input { flex: 1; }
+        }
+
+        @media (max-width: 420px) {
+            .action-form { grid-template-columns: 1fr; }
+            .action-form label:first-child { grid-column: auto; }
+            .gear-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header class="page-heading">
+            <h1><span class="cat-badge" role="img" aria-label="Cat icon">🐈</span>My Personal Dashboard</h1>
+            <p>Track my goals, interests, and personal information.</p>
+            <p class="cat-corner">Cat corner: a little personality between the goals.</p>
+            <p class="cat-corner" id="serverGreeting" role="status" aria-live="polite">Connecting to the dashboard server...</p>
+        </header>
+
+        <section class="dashboard-grid" aria-label="Personal dashboard">
+            <article class="panel profile-card">
+                <div class="avatar" id="profileInitials" aria-hidden="true">ES</div>
+                <h2 id="displayName">Evelyn Schweiker</h2>
+                <p id="displayEmail">schweikere@gmail.com</p>
+                <p>Favorite color: <strong id="displayColor">Gold</strong></p>
+                <p><a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">Visit my favorite website</a></p>
+                <div class="vcu-mark">
+                    <img
+                        class="vcu-ram-picture"
+                        src="https://content.sportslogos.net/logos/35/899/full/virginia_commonwealth_rams_logo_secondary_20143709.png"
+                        alt="VCU ram logo representing Rodney the Ram"
+                    >
+                </div>
+            </article>
+
+            <section class="panel" aria-labelledby="profile-form-heading">
+                <h2 id="profile-form-heading">Customize Your Profile</h2>
+                <form id="profileForm">
+                    <label for="nameInput">Name
+                        <input id="nameInput" name="name" type="text" value="Evelyn Schweiker" required>
+                    </label>
+                    <label for="emailInput">Email
+                        <input id="emailInput" name="email" type="email" value="schweikere@gmail.com" required>
+                    </label>
+                    <label for="colorInput">Favorite color
+                        <input id="colorInput" name="color" type="color" value="#d4af37">
+                    </label>
+                    <button type="submit">Update Profile</button>
+                    <button class="secondary" id="resetButton" type="button">Reset Profile</button>
+                    <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+        </section>
+
+        <section class="panel about-section" aria-labelledby="about-heading">
+            <div>
+                <h2 id="about-heading">About Me</h2>
+                <p>
+                    Powerlifting is one of my favorite interests. This photo shows me attempting to squat 308 pounds at Collegiate Nationals.
+                </p>
+            </div>
+            <img
+                src="Barbell Productions-00102.jpeg"
+                alt="Evelyn attempting to squat 308 pounds at Collegiate Nationals for powerlifting"
+            >
+        </section>
+
+        <section class="panel powerlifting-card" aria-labelledby="powerlifting-heading">
+            <div class="powerlifting-icon" aria-hidden="true">🏋️</div>
+            <div>
+                <h2 id="powerlifting-heading">Powerlifting Progress</h2>
+                <p class="lifting-caption"><strong class="lifting-stat">308 lb</strong><span class="lifting-detail">Squat attempt at Collegiate Nationals</span></p>
+            </div>
+        </section>
+
+        <section class="panel gear-section" aria-labelledby="gear-heading">
+            <h2 id="gear-heading">Powerlifting Gear</h2>
+            <p class="gear-intro">A quick look at common equipment and how lifters use it. Gear rules can vary by federation and meet.</p>
+            <ul class="gear-grid">
+                <li class="gear-card">
+                    <figure>
+                        <img src="https://images.unsplash.com/photo-1534368270820-9de3d8053204?auto=format&amp;fit=crop&amp;w=640&amp;q=75" alt="Powerlifter training in a singlet, illustrative Unsplash photo" loading="lazy" decoding="async">
+                        <figcaption>
+                            <h3>Singlet</h3>
+                            <p>A one-piece lifting suit worn in competition. Check your federation's approved gear rules.</p>
+                            <a class="gear-source" href="https://unsplash.com/s/photos/powerlifting-singlet" target="_blank" rel="noopener noreferrer">Image source: Unsplash</a>
+                        </figcaption>
+                    </figure>
+                </li>
+                <li class="gear-card">
+                    <figure>
+                        <img src="https://images.unsplash.com/photo-1606328500899-38351f33df8a?auto=format&amp;fit=crop&amp;w=640&amp;q=75" alt="Athlete setting up for a deadlift in a gym, illustrative Unsplash photo" loading="lazy" decoding="async">
+                        <figcaption>
+                            <h3>Knee Sleeves</h3>
+                            <p>Neoprene sleeves many lifters wear for warmth and compression around the knees.</p>
+                            <a class="gear-source" href="https://unsplash.com/s/photos/knee-sleeves-weightlifting" target="_blank" rel="noopener noreferrer">Image source: Unsplash</a>
+                        </figcaption>
+                    </figure>
+                </li>
+                <li class="gear-card">
+                    <figure>
+                        <img src="https://images.unsplash.com/photo-1533560777802-046814bc297c?auto=format&amp;fit=crop&amp;w=640&amp;q=75" alt="Lifter preparing for a workout with wrist wraps, illustrative Unsplash photo" loading="lazy" decoding="async">
+                        <figcaption>
+                            <h3>Wrist Wraps</h3>
+                            <p>Wraps lifters use for wrist support, especially on pressing movements.</p>
+                            <a class="gear-source" href="https://unsplash.com/s/photos/weightlifting-wrist-wraps" target="_blank" rel="noopener noreferrer">Image source: Unsplash</a>
+                        </figcaption>
+                    </figure>
+                </li>
+                <li class="gear-card">
+                    <figure>
+                        <img src="https://images.unsplash.com/photo-1664286074176-5206ee5dc878?auto=format&amp;fit=crop&amp;w=640&amp;q=75" alt="Strength athlete training with a lifting belt, illustrative Unsplash photo" loading="lazy" decoding="async">
+                        <figcaption>
+                            <h3>Lifting Belt</h3>
+                            <p>A belt can provide a firm surface to brace against during heavy lifts.</p>
+                            <a class="gear-source" href="https://unsplash.com/s/photos/powerlifting-belt" target="_blank" rel="noopener noreferrer">Image source: Unsplash</a>
+                        </figcaption>
+                    </figure>
+                </li>
+                <li class="gear-card">
+                    <figure>
+                        <img src="https://images.unsplash.com/photo-1741478551865-da01fd4af0e4?auto=format&amp;fit=crop&amp;w=640&amp;q=75" alt="Weightlifting shoes for squat training, illustrative Unsplash photo" loading="lazy" decoding="async">
+                        <figcaption>
+                            <h3>Squat Shoes</h3>
+                            <p>Often have a raised heel and firm sole to provide a stable base for squatting.</p>
+                            <a class="gear-source" href="https://unsplash.com/s/photos/squat-shoes-weightlifting" target="_blank" rel="noopener noreferrer">Image source: Unsplash</a>
+                        </figcaption>
+                    </figure>
+                </li>
+                <li class="gear-card">
+                    <figure>
+                        <img src="https://images.unsplash.com/photo-1517964706594-8bf49837d8dc?auto=format&amp;fit=crop&amp;w=640&amp;q=75" alt="Athlete training in flat-soled shoes, illustrative Unsplash photo" loading="lazy" decoding="async">
+                        <figcaption>
+                            <h3>Deadlift Shoes</h3>
+                            <p>Flat, thin soles keep the lifter close to the floor and offer a stable platform.</p>
+                            <a class="gear-source" href="https://unsplash.com/s/photos/deadlift-shoes" target="_blank" rel="noopener noreferrer">Image source: Unsplash</a>
+                        </figcaption>
+                    </figure>
+                </li>
+                <li class="gear-card">
+                    <figure>
+                        <img src="https://images.unsplash.com/photo-1652363722833-509b3aac287b?auto=format&amp;fit=crop&amp;w=640&amp;q=75" alt="Shoes worn for bench press training, illustrative Unsplash photo" loading="lazy" decoding="async">
+                        <figcaption>
+                            <h3>Bench Shoes</h3>
+                            <p>A stable, grippy sole can help lifters keep their feet planted for leg drive.</p>
+                            <a class="gear-source" href="https://unsplash.com/s/photos/bench-press-shoes" target="_blank" rel="noopener noreferrer">Image source: Unsplash</a>
+                        </figcaption>
+                    </figure>
+                </li>
+            </ul>
+            <p class="gear-credit">Photos are illustrative examples from Unsplash search results; select an image source to explore.</p>
+        </section>
+
+        <section class="panel interests-section" aria-labelledby="interests-heading">
+            <h2 id="interests-heading">Goals &amp; Hobbies</h2>
+            <ul class="interest-list">
+                <li><strong>Powerlifting</strong>I've competed four times, including three meets last year. I traveled to New Orleans for Nationals, where I got to experience the event and admire fellow powerlifters.</li>
+                <li><strong>Career Growth</strong>Collaborating on a seven-person team to build a website using Devin Desktop with my Windsurf license, while learning to develop and implement its frontend and backend.</li>
+                <li><strong>Calligraphy &amp; Creativity</strong>I've gotten more creative this year by making a boo basket, creating a Minecraft gift card for my boyfriend's birthday, and crafting pipe-cleaner flowers.</li>
+            </ul>
+        </section>
+
+        <section class="panel learning-section" aria-labelledby="learning-heading">
+            <h2 id="learning-heading">What I'm Learning</h2>
+            <p class="learning-intro">Building practical skills to connect people, technology, and ideas.</p>
+            <ul class="learning-list">
+                <li>
+                    <strong>Information Systems</strong>
+                    <p>Exploring how technology and data help organizations solve real-world problems.</p>
+                </li>
+                <li>
+                    <strong>Coding &amp; Development</strong>
+                    <p>Practicing HTML, CSS, and JavaScript to build useful, interactive web experiences.</p>
+                </li>
+                <li>
+                    <strong>Artificial Intelligence</strong>
+                    <p>Learning how AI can support thoughtful problem-solving, creativity, and better tools.</p>
+                </li>
+            </ul>
+        </section>
+
+        <section class="panel actions-panel" aria-labelledby="actions-heading">
+            <h2 id="actions-heading">My Actions</h2>
+            <p class="section-intro">Plan a few small steps, then celebrate as you complete them.</p>
+            <form id="actionForm" class="action-form" novalidate>
+                <label for="actionTitle">Action
+                    <input id="actionTitle" name="title" type="text" maxlength="80" placeholder="What would you like to do?" required aria-describedby="actionError">
+                </label>
+                <label for="actionCategory">Category
+                    <select id="actionCategory" name="category">
+                        <option value="Personal">Personal</option>
+                        <option value="Work">Work</option>
+                        <option value="Learning">Learning</option>
+                        <option value="Powerlifting">Powerlifting</option>
+                        <option value="Information Systems">Information Systems</option>
+                        <option value="Coding &amp; Development">Coding &amp; Development</option>
+                        <option value="Artificial Intelligence">Artificial Intelligence</option>
+                        <option value="Career Growth">Career Growth</option>
+                        <option value="Calligraphy">Calligraphy</option>
+                    </select>
+                </label>
+                <label for="actionPriority">Priority
+                    <select id="actionPriority" name="priority">
+                        <option value="Low">Low</option>
+                        <option value="Medium" selected>Medium</option>
+                        <option value="High">High</option>
+                    </select>
+                </label>
+                <label for="actionDueDate">Due date
+                    <input id="actionDueDate" name="dueDate" type="date">
+                </label>
+                <button type="submit">Add Action</button>
+                <p class="field-error" id="actionError" role="alert"></p>
+            </form>
+            <div class="action-toolbar">
+                <div class="action-controls">
+                    <label class="visually-hidden" for="actionSearch">Search actions</label>
+                    <input id="actionSearch" type="search" placeholder="Search actions">
+                    <label class="visually-hidden" for="actionFilter">Filter actions</label>
+                    <select id="actionFilter">
+                        <option value="all">All actions</option>
+                        <option value="active">To do</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                    <label class="visually-hidden" for="actionCategoryFilter">Filter by interest</label>
+                    <select id="actionCategoryFilter">
+                        <option value="all">All interests</option>
+                        <option value="Powerlifting">Powerlifting</option>
+                        <option value="Information Systems">Information Systems</option>
+                        <option value="Coding &amp; Development">Coding &amp; Development</option>
+                        <option value="Artificial Intelligence">Artificial Intelligence</option>
+                        <option value="Career Growth">Career Growth</option>
+                        <option value="Calligraphy">Calligraphy</option>
+                        <option value="Personal">Personal</option>
+                        <option value="Work">Work</option>
+                        <option value="Learning">Learning</option>
+                    </select>
+                    <label class="visually-hidden" for="actionSort">Sort actions</label>
+                    <select id="actionSort">
+                        <option value="newest">Newest first</option>
+                        <option value="dueDate">Due date</option>
+                        <option value="priority">Priority</option>
+                    </select>
+                </div>
+                <div class="button-row">
+                    <button type="button" class="secondary" id="exportActions">Export JSON</button>
+                    <label class="import-label" for="importActions">Import JSON</label>
+                    <input class="visually-hidden" id="importActions" type="file" accept=".json,application/json">
+                </div>
+            </div>
+            <p class="action-count" id="actionCount" aria-live="polite"></p>
+            <ul class="action-list" id="actionList" aria-live="polite"></ul>
+            <p class="status-message" id="actionStatus" role="status" aria-live="polite"></p>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
