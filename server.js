@@ -134,7 +134,7 @@ app.get("/app.js", (request, response) => {
     response.sendFile(path.join(__dirname, "app.js"));
 });
 
-app.get("/Barbell Productions-00102.jpeg", (request, response) => {
+app.get(/^\/Barbell%20Productions-00102\.jpeg$/, (request, response) => {
     response.sendFile(path.join(__dirname, "Barbell Productions-00102.jpeg"));
 });
 

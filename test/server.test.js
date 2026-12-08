@@ -32,6 +32,10 @@ test("serves the dashboard and the environment-configured message", async () => 
     assert.equal(page.status, 200);
     assert.match(await page.text(), /id="serverGreeting"/);
 
+    const photo = await fetch(`${baseUrl}/Barbell%20Productions-00102.jpeg`, { method: "HEAD" });
+    assert.equal(photo.status, 200);
+    assert.match(photo.headers.get("content-type"), /^image\/jpeg/);
+
     const response = await fetch(`${baseUrl}/api/message`);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { message: "Test dashboard greeting" });
